@@ -3,8 +3,8 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-require_once DIR . '/../includes/config.php';
-require_once DIR . '/../includes/db.php';
+require_once __DIR__ . '/../includes/config.php';
+require_once __DIR__ . '/../includes/db.php';
 
 if (!empty($_SESSION['user_id']) && !empty($_SESSION['role'])) {
     $redirect = ($_SESSION['role'] === 'admin')
