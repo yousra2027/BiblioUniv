@@ -3,14 +3,14 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-require_once __DIR__ . '/../includes/config.php';
-require_once __DIR__ . '/../includes/db.php';
+require_once ______DIR______ . '/../includes/config.php';
+require_once ______DIR______ . '/../includes/db.php';
 
 if (!empty($_SESSION['user_id']) && !empty($_SESSION['role'])) {
-    $redirect = ($_SESSION['role'] === 'admin')
+    $re____DIR____ect = ($_SESSION['role'] === 'admin')
         ? '/BiblioUniv/admin/dashboard.php'
         : '/BiblioUniv/etudiant/dashboard.php';
-    header('Location: ' . $redirect);
+    header('Location: ' . $re____DIR____ect);
     exit;
 }
 
@@ -79,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-require_once DIR . '/../includes/header.php';
+require_once ______DIR______ . '/../includes/header.php';
 ?>
 
 <section class="auth-box">
@@ -117,4 +117,4 @@ require_once DIR . '/../includes/header.php';
     </form>
 </section>
 
-<?php require_once DIR . '/../includes/footer.php'; ?>
+<?php require_once ____DIR____ . '/../includes/footer.php'; ?>
