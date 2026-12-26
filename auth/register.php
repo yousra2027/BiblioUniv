@@ -13,11 +13,15 @@ $successMessage = '';
 
 $nom = '';
 $prenom = '';
+$matricule = '';
+$groupe = '';
 $email = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nom = trim((string) ($_POST['nom'] ?? ''));
     $prenom = trim((string) ($_POST['prenom'] ?? ''));
+    $matricule = trim((string) ($_POST['matricule'] ?? ''));
+    $groupe = trim((string) ($_POST['groupe'] ?? ''));
     $email = trim((string) ($_POST['email'] ?? ''));
     $password = (string) ($_POST['password'] ?? '');
     $passwordConfirm = (string) ($_POST['password_confirm'] ?? '');
@@ -30,7 +34,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Le prénom est obligatoire.';
     }
 
-    if ($email === '' || strpos($email, '@') === false) {
+    if ($matricule === '') {
+        $errors[] = 'Le matricule est obligatoire.';
+    }
+
+    if ($groupe === '') {
+        $errors[] = 'Le groupe est obligatoire.';
+    }
+
+    if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
         $errors[] = 'Adresse e-mail invalide.';
     }
 
@@ -44,34 +56,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($errors)) {
         try {
-            // Vérifiez le nom de la table et des colonnes dans database.sql (ex: utilisateurs, mot_de_passe, role)
-            $checkStmt = $pdo->prepare('SELECT id FROM utilisateurs WHERE email = :email LIMIT 1');
-            $checkStmt->execute([':email' => $email]);
+            $checkStmt = $pdo->prepare('
+                SELECT id FROM utilisateurs
+                WHERE email = :email OR matricule = :matricule
+                LIMIT 1
+            ');
+            $checkStmt->execute([
+                ':email' => $email,
+                ':matricule' => $matricule,
+            ]);
 
             if ($checkStmt->fetch()) {
-                $errors[] = 'Cette adresse e-mail est déjà utilisée.';
+                $errors[] = 'Cette adresse e-mail ou ce matricule est déjà utilisé.';
             } else {
                 $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
                 $insertStmt = $pdo->prepare('
-                    INSERT INTO utilisateurs (nom, prenom, email, mot_de_passe, role)
-                    VALUES (:nom, :prenom, :email, :mot_de_passe, :role)
+                    INSERT INTO utilisateurs (nom, prenom, matricule, groupe, email, mot_de_passe, role, actif)
+                    VALUES (:nom, :prenom, :matricule, :groupe, :email, :mot_de_passe, :role, :actif)
                 ');
                 $insertStmt->execute([
                     ':nom' => $nom,
                     ':prenom' => $prenom,
+                    ':matricule' => $matricule,
+                    ':groupe' => $groupe,
                     ':email' => $email,
                     ':mot_de_passe' => $hashedPassword,
                     ':role' => 'etudiant',
+                    ':actif' => 1,
                 ]);
 
                 $successMessage = 'Compte créé avec succès. Vous pouvez maintenant vous connecter.';
                 $nom = '';
                 $prenom = '';
+                $matricule = '';
+                $groupe = '';
                 $email = '';
             }
         } catch (Throwable $e) {
-            $errors[] = 'Une erreur est survenue lors de la création du compte. Vérifiez la structure de la table utilisateurs.';
+            $errors[] = 'Une erreur est survenue lors de la création du compte.';
         }
     }
 }
@@ -103,14 +126,30 @@ require_once __DIR__ . '/../includes/header.php';
             name="nom"
             value="<?= htmlspecialchars($nom, ENT_QUOTES, 'UTF-8') ?>"
             required
-        >
-
-        <label for="prenom">Prénom</label>
+        ><label for="prenom">Prénom</label>
         <input
             type="text"
             id="prenom"
             name="prenom"
             value="<?= htmlspecialchars($prenom, ENT_QUOTES, 'UTF-8') ?>"
+            required
+        >
+
+        <label for="matricule">Matricule</label>
+        <input
+            type="text"
+            id="matricule"
+            name="matricule"
+            value="<?= htmlspecialchars($matricule, ENT_QUOTES, 'UTF-8') ?>"
+            required
+        >
+
+        <label for="groupe">Groupe</label>
+        <input
+            type="text"
+            id="groupe"
+            name="groupe"
+            value="<?= htmlspecialchars($groupe, ENT_QUOTES, 'UTF-8') ?>"
             required
         >
 
@@ -130,6 +169,7 @@ require_once __DIR__ . '/../includes/header.php';
             name="password"
             required
         >
+
         <label for="password_confirm">Confirmer le mot de passe</label>
         <input
             type="password"
