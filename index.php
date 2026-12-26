@@ -1,72 +1,135 @@
 <?php
+declare(strict_types=1);
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/db.php';
-require_once __DIR__ . '/includes/header.php';
 
-$search = trim($_GET['q'] ?? '');
-$categorieId = isset($_GET['categorie']) && ctype_digit($_GET['categorie']) ? (int) $_GET['categorie'] : 0;
+$search = trim((string) ($_GET['q'] ?? ''));
+$categoryId = (int) ($_GET['categorie'] ?? 0);
 
-$categories = $pdo->query('SELECT id, nom FROM categories ORDER BY nom ASC')->fetchAll();
+$categories = [];
+$books = [];
+$errorMessage = '';
 
-$sql = 'SELECT l.id, l.titre, l.auteur, l.description, l.quantite_disponible, c.nom AS categorie_nom
+try {
+    $catStmt = $pdo->query('SELECT id, nom, description FROM categories ORDER BY nom ASC');
+    $categories = $catStmt ? $catStmt->fetchAll(PDO::FETCH_ASSOC) : [];
+
+    $sql = '
+        SELECT
+            l.id,
+            l.titre,
+            l.auteur,
+            l.editeur,
+            l.annee,
+            l.isbn,
+            l.resume,
+            l.couverture,
+            l.nb_exemplaires,
+            l.nb_disponibles,
+            l.categorie_id,
+            l.date_ajout,
+            c.nom AS categorie_nom
         FROM livres l
         LEFT JOIN categories c ON c.id = l.categorie_id
-        WHERE 1=1';
-$params = [];
+        WHERE 1=1
+    ';
+    $params = [];
 
-if ($search !== '') {
-    $sql .= ' AND (l.titre LIKE :q_titre OR l.auteur LIKE :q_auteur)';
-    $searchTerm = '%' . $search . '%';
-    $params[':q_titre'] = $searchTerm;
-    $params[':q_auteur'] = $searchTerm;
+    if ($search !== '') {
+        $sql .= ' AND (
+            l.titre LIKE :q_titre
+            OR l.auteur LIKE :q_auteur
+            OR l.isbn LIKE :q_isbn
+        )';
+        $like = '%' . $search . '%';
+        $params[':q_titre'] = $like;
+        $params[':q_auteur'] = $like;
+        $params[':q_isbn'] = $like;
+    }
+
+    if ($categoryId > 0) {
+        $sql .= ' AND l.categorie_id = :categorie_id';
+        $params[':categorie_id'] = $categoryId;
+    }
+
+    $sql .= ' ORDER BY l.date_ajout DESC, l.id DESC';
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    $books = $stmt->fetchAll(PDO::FETCH_ASSOC);
+} catch (Throwable $e) {
+    $errorMessage = 'تعذر تحميل قائمة الكتب حالياً.';
 }
 
-if ($categorieId > 0) {
-    $sql .= ' AND l.categorie_id = :cat';
-    $params[':cat'] = $categorieId;
-}
-
-$sql .= ' ORDER BY l.id DESC';
-$stmt = $pdo->prepare($sql);
-$stmt->execute($params);
-$livres = $stmt->fetchAll();
-
-$baseUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '/BiblioUniv';
+require_once __DIR__ . '/includes/header.php';
 ?>
 
-<section class="catalog-header">
+<main class="container">
     <h1>Catalogue des livres</h1>
-    <form method="get" class="search-bar">
-        <input type="text" name="q" placeholder="Rechercher un livre ou un auteur..." value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>">
+
+    <form method="GET" action="index.php" class="search-form">
+        <input
+            type="text"
+            name="q"
+            placeholder="Rechercher par titre, auteur ou ISBN..."
+            value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>"
+        >
+
         <select name="categorie">
             <option value="0">Toutes les catégories</option>
             <?php foreach ($categories as $cat): ?>
-                <option value="<?= (int) $cat['id'] ?>" <?= $categorieId === (int) $cat['id'] ? 'selected' : '' ?>>
-                    <?= htmlspecialchars($cat['nom'], ENT_QUOTES, 'UTF-8') ?>
+                <option
+                    value="<?= (int) $cat['id'] ?>"
+                    <?= $categoryId === (int) $cat['id'] ? 'selected' : '' ?>
+                >
+                    <?= htmlspecialchars((string) $cat['nom'], ENT_QUOTES, 'UTF-8') ?>
                 </option>
             <?php endforeach; ?>
         </select>
-        <button type="submit" class="btn btn-primary">Filtrer</button>
+
+        <button type="submit">Rechercher</button>
     </form>
-</section>
 
-<?php if (empty($livres)): ?>
-    <div class="alert alert-error">Aucun livre trouvé pour le moment.</div>
-<?php else: ?>
-    <div class="books-grid">
-        <?php foreach ($livres as $livre): ?>
-            <article class="book-card">
-                <span class="badge"><?= htmlspecialchars($livre['categorie_nom'] ?? 'Général', ENT_QUOTES, 'UTF-8') ?></span>
-                <h2><?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?></h2>
-                <p class="author"><?= htmlspecialchars($livre['auteur'], ENT_QUOTES, 'UTF-8') ?></p>
-                <p class="desc"><?= htmlspecialchars(mb_strimwidth((string) ($livre['description'] ?? ''), 0, 120, '...', 'UTF-8'), ENT_QUOTES, 'UTF-8') ?></p>
-                <div class="card-footer">
-                    <span>Disponible : <?= (int) $livre['quantite_disponible'] ?></span>
-                    <a href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>/livre.php?id=<?= (int) $livre['id'] ?>" class="btn">Voir détails</a>
-                </div>
-            </article>
-        <?php endforeach; ?>
-    </div>
-<?php endif; ?>
+    <?php if ($errorMessage !== ''): ?>
+        <p class="error"><?= htmlspecialchars($errorMessage, ENT_QUOTES, 'UTF-8') ?></p>
+    <?php elseif (empty($books)): ?>
+        <p>Aucun livre trouvé.</p>
+    <?php else: ?>
+        <div class="books-grid">
+            <?php foreach ($books as $book): ?>
+                <?php
+                $coverFile = trim((string) ($book['couverture'] ?? ''));
+                if ($coverFile === '') {
+                    $coverFile = 'default-book.png';
+                }
+                $coverSrc = 'assets/images/' . rawurlencode($coverFile);
+                ?>
+                <article class="book-card">
+                    <img
+                        src="<?= htmlspecialchars($coverSrc, ENT_QUOTES, 'UTF-8') ?>"
+                        alt="<?= htmlspecialchars((string) ($book['titre'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                    >
+                    <h2><?= htmlspecialchars((string) ($book['titre'] ?? ''), ENT_QUOTES, 'UTF-8') ?></h2>
+                    <p><strong>Auteur :</strong> <?= htmlspecialchars((string) ($book['auteur'] ?? ''), ENT_QUOTES, 'UTF-8') ?></p>
+                    <p><strong>Éditeur :</strong> <?= htmlspecialchars((string) ($book['editeur'] ?? ''), ENT_QUOTES, 'UTF-8') ?> (<?= (int) ($book['annee'] ?? 0) ?>)</p>
+                    <p><strong>Catégorie :</strong> <?= htmlspecialchars((string) ($book['categorie_nom'] ?? 'Non classé'), ENT_QUOTES, 'UTF-8') ?></p>
+                    <p><strong>ISBN :</strong> <?= htmlspecialchars((string) ($book['isbn'] ?? ''), ENT_QUOTES, 'UTF-8') ?></p>
+                    <?php if (!empty($book['resume'])): ?>
+                        <p class="resume"><?= htmlspecialchars((string) $book['resume'], ENT_QUOTES, 'UTF-8') ?></p>
+                    <?php endif; ?>
+                    <p>
+                        <strong>Disponibles :</strong>
+                        <?= (int) ($book['nb_disponibles'] ?? 0) ?> / <?= (int) ($book['nb_exemplaires'] ?? 0) ?>
+                    </p>
+                </article>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+</main>
 
-<?php require_once DIR . '/includes/footer.php'; ?>
+<?php require_once __DIR__ . '/includes/footer.php'; ?>
