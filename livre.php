@@ -89,11 +89,14 @@ $coverSrc = function_exists('getBookCoverUrl')
 <section class="book-details">
     <a href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>/catalogue.php" class="btn">← Retour au catalogue</a>
 
-    <img
-        src="<?= htmlspecialchars($coverSrc, ENT_QUOTES, 'UTF-8') ?>"
-        alt="<?= htmlspecialchars((string) ($livre['titre'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
-        onerror="this.onerror=null;this.src='<?= htmlspecialchars($defaultCover, ENT_QUOTES, 'UTF-8') ?>';"
-    >
+    <div class="book-cover-frame">
+        <img
+            src="<?= htmlspecialchars($coverSrc, ENT_QUOTES, 'UTF-8') ?>"
+            alt="<?= htmlspecialchars((string) ($livre['titre'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+            onerror="this.onerror=null;this.src='<?= htmlspecialchars($defaultCover, ENT_QUOTES, 'UTF-8') ?>';"
+        >
+    </div>
+    <div class="book-info>
     <span class="badge"><?= htmlspecialchars((string) ($livre['categorie_nom'] ?? 'Général'), ENT_QUOTES, 'UTF-8') ?></span>
     <h1><?= htmlspecialchars((string) ($livre['titre'] ?? ''), ENT_QUOTES, 'UTF-8') ?></h1>
     <p class="author">Auteur : <?= htmlspecialchars((string) ($livre['auteur'] ?? ''), ENT_QUOTES, 'UTF-8') ?></p>
@@ -114,6 +117,7 @@ $coverSrc = function_exists('getBookCoverUrl')
             Réserver ce livre
         </button>
     </form>
+    </div>
 </section>
 
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<?php require_once __DIR__ . '/includes/Footer.php'; ?>

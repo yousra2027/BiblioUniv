@@ -297,3 +297,162 @@ td {
     object-fit: cover;
     border-radius: 6px;
 }
+.book-details {
+    max-width: 920px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 18px 32px;
+    align-items: start;
+}
+
+.book-details > .btn:first-child {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin-bottom: 4px;
+}
+
+.book-cover-frame {
+    width: 100%;
+    max-width: 300px;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.book-cover-frame img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: center 62%;
+    transform: scale(1.10);
+    transform-origin: center 62%;
+}
+
+.book-info {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.book-info .badge {
+    align-self: flex-start;
+}
+
+.book-info h1 {
+    margin: 0;
+    font-size: 1.85rem;
+    line-height: 1.25;
+}
+
+.book-info p {
+    margin: 0;
+}
+
+.book-info form {
+    margin-top: 8px;
+}
+
+@media (max-width: 760px) {
+    .book-details {
+        grid-template-columns: 1fr;
+    }
+
+    .book-cover-frame {
+        max-width: 280px;
+    }
+}
+.dashboard-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.dashboard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin: 20px 0 28px;
+}
+
+.stat-card {
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #ddd);
+    border-radius: 10px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.stat-card.stat-danger {
+    border-color: #dc2626;
+    background: #fef2f2;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    opacity: 0.8;
+}
+
+.stat-value {
+    font-size: 1.75rem;
+}
+
+.dashboard-section {
+    margin-bottom: 32px;
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.inline-form {
+    display: inline;
+}
+
+.row-late td {
+    color: #b91c1c;
+    background: #fef2f2;
+    font-weight: 600;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    background: #e5e7eb;
+    color: #111827;
+}
+
+.status-en_attente {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-validee,
+.status-rendu {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-en_retard,
+.status-refusee {
+    background: #fee2e2;
+    color: #991b1b;
+}
