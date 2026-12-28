@@ -18,8 +18,6 @@ try {
     $sujet = trim((string) ($_POST['sujet'] ?? ''));
     $message = trim((string) ($_POST['message'] ?? ''));
 
-    var_dump($_POST);
-    exit;
 
     if ($nom === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) ||  $sujet === '' || $message === '') {
         http_response_code(422);
