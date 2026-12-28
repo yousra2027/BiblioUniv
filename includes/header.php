@@ -17,10 +17,10 @@ $pageTitle = $pageTitle ?? 'BiblioUniv';
 
 $logoPath = file_exists(__DIR__ . '/../assets/img/logo.svg')
     ? '/BiblioUniv/assets/img/logo.svg'
-    : '/BiblioUniv/assets/img/logo.png';
+    : '/BiblioUniv/assets/img/logo.jpg';
 
 $faviconPath = file_exists(__DIR__ . '/../assets/img/favicon.png')
-    ? '/BiblioUniv/assets/img/favicon.png'
+    ? '/BiblioUniv/assets/img/favicon.jpg'
     : $logoPath;
 ?>
 <!DOCTYPE html>
