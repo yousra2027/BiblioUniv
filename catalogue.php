@@ -83,10 +83,9 @@ try {
                 <?php
                 $dispo = (int) ($livre['nb_disponibles'] ?? 0);
                 $total = (int) ($livre['nb_exemplaires'] ?? 0);
-                $couverture = trim((string) ($livre['couverture'] ?? ''));
-                $imgSrc = $couverture !== ''
-                    ? '/BiblioUniv/assets/uploads/' . rawurlencode(basename($couverture))
-                    : '/BiblioUniv/assets/img/default-book.png';
+                
+                $imgSrc = getBookCoverUrl ($livre['couverture'] ?? '');
+            
                 ?>
                 <article class="book-card">
                     <img
