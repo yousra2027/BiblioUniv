@@ -456,3 +456,26 @@ td {
     background: #fee2e2;
     color: #991b1b;
 }
+.profile-form {
+    max-width: 520px;
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #ddd);
+    border-radius: 10px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-group input {
+    padding: 10px 12px;
+    border: 1px solid var(--border, #ccc);
+    border-radius: 8px;
+    font: inherit;
+}
