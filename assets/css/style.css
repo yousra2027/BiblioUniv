@@ -479,3 +479,28 @@ td {
     border-radius: 8px;
     font: inherit;
 }
+.dashboard-section h2 {
+    margin-bottom: 12px;
+    font-size: 1.25rem;
+}
+
+.table-responsive table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #ddd);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.table-responsive th,
+.table-responsive td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border, #e5e7eb);
+}
+
+.table-responsive thead th {
+    background: #f8fafc;
+    font-weight: 600;
+}
