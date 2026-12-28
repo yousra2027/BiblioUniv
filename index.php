@@ -55,20 +55,7 @@ require_once __DIR__ . '/includes/header.php';
             <a href="/BiblioUniv/catalogue.php">Catalogue complet →</a>
         </div>
 
-        <?php if (!empty($categories)): ?>
-            <div class="categories-strip">
-                <?php foreach ($categories as $cat): ?>
-                    <a
-                        class="category-pill"
-                        href="/BiblioUniv/catalogue.php?categorie=<?= (int) $cat['id'] ?>"
-                    >
-                        <?= htmlspecialchars((string) $cat['nom'], ENT_QUOTES, 'UTF-8') ?>
-                    </a>
-                <?php endforeach; ?>
-            </div>
-        <?php endif; ?>
-
-        <?php if ($errorMessage !== ''): ?>
+                <?php if ($errorMessage !== ''): ?>
             <p class="error"><?= htmlspecialchars($errorMessage, ENT_QUOTES, 'UTF-8') ?></p>
         <?php elseif (empty($featuredBooks)): ?>
             <p>Aucun livre disponible pour le moment.</p>
