@@ -15,11 +15,11 @@ $userPrenom = (string) ($_SESSION['user_prenom'] ?? '');
 $userFullName = trim($userPrenom . ' ' . $userNom);
 $pageTitle = $pageTitle ?? 'BiblioUniv';
 
-$logoPath = file_exists(DIR . '/../assets/img/logo.svg')
+$logoPath = file_exists(__DIR__ . '/../assets/img/logo.svg')
     ? '/BiblioUniv/assets/img/logo.svg'
     : '/BiblioUniv/assets/img/logo.png';
 
-$faviconPath = file_exists(DIR . '/../assets/img/favicon.png')
+$faviconPath = file_exists(__DIR__ . '/../assets/img/favicon.png')
     ? '/BiblioUniv/assets/img/favicon.png'
     : $logoPath;
 ?>
