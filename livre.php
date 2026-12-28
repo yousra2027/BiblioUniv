@@ -12,7 +12,7 @@ $baseUrl = defined('BASE_URL') ? rtrim((string) BASE_URL, '/') : '/BiblioUniv';
 $id = isset($_GET['id']) && ctype_digit((string) $_GET['id']) ? (int) $_GET['id'] : 0;
 
 if ($id <= 0) {
-    header('Location: ' . $baseUrl . '/index.php');
+    header('Location: ' . $baseUrl . '/catalogue.php');
     exit;
 }
 
@@ -38,7 +38,7 @@ $stmt->execute([':id' => $id]);
 $livre = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$livre) {
-    header('Location: ' . $baseUrl . '/index.php');
+    header('Location: ' . $baseUrl . '/catalogue.php');
     exit;
 }
 
@@ -80,19 +80,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reserver'])) {
 
 require_once __DIR__ . '/includes/header.php';
 
-$coverFile = trim((string) ($livre['couverture'] ?? ''));
-if ($coverFile === '') {
-    $coverFile = 'default-book.png';
-}
-$coverSrc = $baseUrl . '/assets/images/' . rawurlencode($coverFile);
+$defaultCover = $baseUrl . '/assets/img/default-book.png';
+$coverSrc = function_exists('getBookCoverUrl')
+    ? getBookCoverUrl($livre['couverture'] ?? '')
+    : $defaultCover;
 ?>
 
 <section class="book-details">
-    <a href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>/index.php" class="btn">← Retour au catalogue</a>
+    <a href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>/catalogue.php" class="btn">← Retour au catalogue</a>
 
     <img
         src="<?= htmlspecialchars($coverSrc, ENT_QUOTES, 'UTF-8') ?>"
         alt="<?= htmlspecialchars((string) ($livre['titre'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+        onerror="this.onerror=null;this.src='<?= htmlspecialchars($defaultCover, ENT_QUOTES, 'UTF-8') ?>';"
     >
     <span class="badge"><?= htmlspecialchars((string) ($livre['categorie_nom'] ?? 'Général'), ENT_QUOTES, 'UTF-8') ?></span>
     <h1><?= htmlspecialchars((string) ($livre['titre'] ?? ''), ENT_QUOTES, 'UTF-8') ?></h1>
