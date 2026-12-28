@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $groupe = trim((string) ($_POST['groupe'] ?? ''));
         $email = trim((string) ($_POST['email'] ?? ''));
 
-        if ($nom === ''  $prenom === ''  $groupe === '' || $email === '') {
+        if ($nom === '' || $prenom === '' || $groupe === '' || $email === '') {
             $errorInfo = 'Veuillez remplir tous les champs du profil.';
         } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $errorInfo = 'Adresse e-mail invalide.';
@@ -101,7 +101,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $newPassword = (string) ($_POST['new_password'] ?? '');
         $confirmPassword = (string) ($_POST['confirm_password'] ?? '');
 
-        if ($currentPassword === ''  $newPassword === ''  $confirmPassword === '') {
+        if ($currentPassword === '' || $newPassword === ''  || $confirmPassword === '') {
             $errorPwd = 'Veuillez remplir tous les champs de mot de passe.';
         } elseif (!password_verify($currentPassword, (string) $user['mot_de_passe'])) {
             $errorPwd = 'L’ancien mot de passe est incorrect.';

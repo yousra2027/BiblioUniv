@@ -18,8 +18,7 @@ try {
     $sujet = trim((string) ($_POST['sujet'] ?? ''));
     $message = trim((string) ($_POST['message'] ?? ''));
 
-
-    if ($nom === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) ||  $sujet === '' || $message === '') {
+    if ($nom === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || $sujet === '' || $message === '') {
         http_response_code(422);
         echo json_encode(['ok' => false, 'message' => 'Veuillez remplir tous les champs avec un e-mail valide.'], JSON_UNESCAPED_UNICODE);
         exit;
@@ -30,14 +29,14 @@ try {
          VALUES (:nom, :email, :sujet, :message, NOW(), 0)'
     );
     $stmt->execute([
-        ':nom' => $nom,
-        ':email' => $email,
-        ':sujet' => $sujet,
+        ':nom'     => $nom,
+        ':email'   => $email,
+        ':sujet'   => $sujet,
         ':message' => $message,
     ]);
 
     echo json_encode(['ok' => true, 'message' => 'Message envoyé avec succès.'], JSON_UNESCAPED_UNICODE);
 } catch (Throwable $e) {
     http_response_code(500);
-    echo json_encode(['ok' => false, 'message' => 'Erreur serveur lors de l\’envoi.'], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['ok' => false, 'message' => "Erreur serveur lors de l'envoi."], JSON_UNESCAPED_UNICODE);
 }

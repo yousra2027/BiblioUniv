@@ -18,8 +18,11 @@ try {
     $params = [];
 
     if ($q !== '') {
-        $where[] = '(l.titre LIKE :q OR l.auteur LIKE :q OR l.isbn LIKE :q)';
-        $params[':q'] = '%' . $q . '%';
+        $where[] = '(LOWER(l.titre) LIKE :q1 OR LOWER(l.auteur) LIKE :q2 OR LOWER(l.isbn) LIKE :q3)';
+        $prefix = mb_strtolower($q, 'UTF-8') . '%';
+        $params[':q1'] = $prefix;
+        $params[':q2'] = $prefix;
+        $params[':q3'] = $prefix;
     }
     if ($categorieId > 0) {
         $where[] = 'l.categorie_id = :cat';
@@ -34,7 +37,10 @@ try {
     $sqlWhere = $where ? ('WHERE ' . implode(' AND ', $where)) : '';
 
     $countStmt = $pdo->prepare("SELECT COUNT(*) FROM livres l $sqlWhere");
-    $countStmt->execute($params);
+    foreach ($params as $k => $v) {
+        $countStmt->bindValue($k, $v, $k === ':cat' ? PDO::PARAM_INT : PDO::PARAM_STR);
+    }
+    $countStmt->execute();
     $total = (int) $countStmt->fetchColumn();
 
     $sql = "SELECT l.id, l.titre, l.auteur, l.isbn, l.couverture, l.nb_exemplaires, l.nb_disponibles, c.nom AS categorie
@@ -46,7 +52,7 @@ try {
 
     $stmt = $pdo->prepare($sql);
     foreach ($params as $k => $v) {
-        $stmt->bindValue($k, $v, PDO::PARAM_STR);
+        $stmt->bindValue($k, $v, $k === ':cat' ? PDO::PARAM_INT : PDO::PARAM_STR);
     }
     $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
     $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);

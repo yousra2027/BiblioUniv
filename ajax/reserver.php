@@ -54,27 +54,40 @@ try {
         exit;
     }
 
-    // 3. Interdire deux réservations actives pour le même livre
-    $dupStmt = $pdo->prepare(
+    // 3. Interdire deux réservations actives OU emprunt actif pour le même livre
+    $dupResStmt = $pdo->prepare(
         "SELECT COUNT(*) FROM reservations
          WHERE utilisateur_id = :uid AND livre_id = :lid AND statut IN ('en_attente', 'validee')"
     );
-    $dupStmt->execute([':uid' => $userId, ':lid' => $livreId]);
-    if ((int) $dupStmt->fetchColumn() > 0) {
-        echo json_encode(['ok' => false, 'message' => 'Vous avez déjà une réservation active pour ce livre.'], JSON_UNESCAPED_UNICODE);
+    $dupResStmt->execute([':uid' => $userId, ':lid' => $livreId]);
+
+    $dupEmpStmt = $pdo->prepare(
+        "SELECT COUNT(*) FROM emprunts
+         WHERE utilisateur_id = :uid AND livre_id = :lid AND statut IN ('en_cours', 'en_retard')"
+    );
+    $dupEmpStmt->execute([':uid' => $userId, ':lid' => $livreId]);
+
+    if ((int) $dupResStmt->fetchColumn() > 0 || (int) $dupEmpStmt->fetchColumn() > 0) {
+        echo json_encode(['ok' => false, 'message' => 'Vous avez déjà une réservation ou un emprunt actif pour ce livre.'], JSON_UNESCAPED_UNICODE);
         exit;
     }
 
-    // 4. Vérifier la disponibilité du livre
-    $bookStmt = $pdo->prepare('SELECT nb_disponibles FROM livres WHERE id = :lid LIMIT 1');
+    // 4. Vérifier la disponibilité du livre et enregistrer la réservation
+    $pdo->beginTransaction();
+
+    $bookStmt = $pdo->prepare('SELECT nb_disponibles FROM livres WHERE id = :lid FOR UPDATE');
     $bookStmt->execute([':lid' => $livreId]);
     $nbDispo = $bookStmt->fetchColumn();
+
     if ($nbDispo === false) {
+        $pdo->rollBack();
         http_response_code(404);
         echo json_encode(['ok' => false, 'message' => 'Livre introuvable.'], JSON_UNESCAPED_UNICODE);
         exit;
     }
+
     if ((int) $nbDispo <= 0) {
+        $pdo->rollBack();
         echo json_encode(['ok' => false, 'message' => 'Ce livre est actuellement indisponible.'], JSON_UNESCAPED_UNICODE);
         exit;
     }
@@ -85,8 +98,13 @@ try {
     );
     $ins->execute([':uid' => $userId, ':lid' => $livreId]);
 
+    $pdo->commit();
+
     echo json_encode(['ok' => true, 'message' => 'Réservation enregistrée (en attente de validation).'], JSON_UNESCAPED_UNICODE);
 } catch (Throwable $e) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     http_response_code(500);
     echo json_encode(['ok' => false, 'message' => 'Erreur serveur lors de la réservation.'], JSON_UNESCAPED_UNICODE);
 }

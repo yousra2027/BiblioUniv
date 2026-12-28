@@ -10,13 +10,22 @@ try {
     $email = trim((string) ($_GET['email'] ?? $_POST['email'] ?? ''));
     $matricule = trim((string) ($_GET['matricule'] ?? $_POST['matricule'] ?? ''));
 
+    $emailNormalized = function_exists('mb_strtolower')
+        ? mb_strtolower($email, 'UTF-8')
+        : strtolower($email);
+
     $emailExists = false;
     $matriculeExists = false;
+    $emailValid = true;
 
-    if ($email !== '') {
-        $stmt = $pdo->prepare('SELECT id FROM utilisateurs WHERE email = :email LIMIT 1');
-        $stmt->execute([':email' => $email]);
-        $emailExists = (bool) $stmt->fetchColumn();
+    if ($emailNormalized !== '') {
+        if (!filter_var($emailNormalized, FILTER_VALIDATE_EMAIL)) {
+            $emailValid = false;
+        } else {
+            $stmt = $pdo->prepare('SELECT id FROM utilisateurs WHERE LOWER(email) = :email LIMIT 1');
+            $stmt->execute([':email' => $emailNormalized]);
+            $emailExists = (bool) $stmt->fetchColumn();
+        }
     }
 
     if ($matricule !== '') {
@@ -27,6 +36,7 @@ try {
 
     echo json_encode([
         'ok' => true,
+        'email_valid' => $emailValid,
         'email_exists' => $emailExists,
         'matricule_exists' => $matriculeExists,
     ], JSON_UNESCAPED_UNICODE);
