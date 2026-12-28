@@ -12,6 +12,8 @@ $nomComplet = htmlspecialchars(trim(($_SESSION['prenom'] ?? '') . ' ' . ($_SESSI
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BiblioUniv</title>
     <link rel="stylesheet" href="/BiblioUniv/assets/css/style.css">
+    <script>window.BIBLIO_BASE_URL = '/BiblioUniv';</script>
+    <script src="/BiblioUniv/assets/js/app.js" defer></script>
 </head>
 <body>
 <header class="site-header">
@@ -34,4 +36,3 @@ $nomComplet = htmlspecialchars(trim(($_SESSION['prenom'] ?? '') . ' ' . ($_SESSI
         </ul>
     </nav>
 </header>
-<main class="container">
