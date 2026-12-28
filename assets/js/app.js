@@ -48,10 +48,10 @@
         });
 
         try {
-            const res = await fetch(${baseUrl}/ajax/search_livres.php?${params.toString()});
+            const res = await fetch(`${baseUrl}/ajax/search_livres.php?${params.toString()}`);
             const data = await res.json();
             if (!data.ok) {
-                resultsBox.innerHTML = <p>${escapeHtml(data.message || 'Erreur de chargement.')}</p>;
+                resultsBox.innerHTML = `<p>${escapeHtml(data.message || 'Erreur de chargement.')}</p>`;
                 return;
             }
 
@@ -61,10 +61,10 @@
             } else {
                 resultsBox.innerHTML = livres.map((livre) => {
                     const img = livre.couverture
-                        ? ${baseUrl}/assets/uploads/${encodeURIComponent(livre.couverture)}
-                        : ${baseUrl}/assets/img/default-book.png;
+                        ? `${baseUrl}/assets/uploads/${encodeURIComponent(livre.couverture)}`
+                        : `${baseUrl}/assets/img/default-book.png`;
                     const dispo = Number(livre.nb_disponibles) > 0 ? 'Disponible' : 'Indisponible';
-                    return 
+                    return `
                         <article class="book-card">
                             <img src="${img}" alt="${escapeHtml(livre.titre)}" onerror="this.onerror=null;this.src='${baseUrl}/assets/img/default-book.png'">
                             <h3>${escapeHtml(livre.titre)}</h3>
@@ -72,7 +72,7 @@
                             <p>Statut : <strong>${dispo}</strong> (${escapeHtml(livre.nb_disponibles)}/${escapeHtml(livre.nb_exemplaires)})</p>
                             <a href="${baseUrl}/livre.php?id=${encodeURIComponent(livre.id)}">Voir détails</a>
                         </article>
-                    ;
+                    `;
                 }).join('');
             }
 
@@ -81,7 +81,7 @@
                 const currentPage = Math.max(1, Number(data.page) || 1);
                 let html = '';
                 for (let i = 1; i <= totalPages; i++) {
-                    html += <button type="button" class="page-btn ${i === currentPage ? 'active' : ''}" data-page="${i}">${i}</button>;
+                    html += `<button type="button" class="page-btn ${i === currentPage ? 'active' : ''}" data-page="${i}">${i}</button>`;
                 }
                 paginationBox.innerHTML = html;
                 paginationBox.querySelectorAll('.page-btn').forEach((btn) => {
@@ -122,7 +122,7 @@
 
         const params = new URLSearchParams({ email, matricule });
         try {
-            const res = await fetch(${baseUrl}/ajax/check_register.php?${params.toString()});
+            const res = await fetch(`${baseUrl}/ajax/check_register.php?${params.toString()}`);
             const data = await res.json();
             if (!data.ok) return;
 
@@ -161,7 +161,7 @@
             formData.append('livre_id', livreId);
 
             try {
-                const { data } = await postJson(${baseUrl}/ajax/reserver.php, formData);
+                const { data } = await postJson(`${baseUrl}/ajax/reserver.php`, formData);
                 setAlert(reserveMsg, Boolean(data.ok), data.message || 'Opération terminée.');
             } catch {
                 setAlert(reserveMsg, false, 'Erreur réseau lors de la réservation.');
@@ -170,6 +170,7 @@
             }
         });
     }
+
     // 4. Suppression livre AJAX (admin/livres.php)
     document.addEventListener('click', async (e) => {
         const btn = e.target.closest('.btn-delete-livre');
@@ -181,7 +182,7 @@
         btn.disabled = true;
 
         try {
-            const { data } = await postJson(${baseUrl}/ajax/delete_livre.php, formData);
+            const { data } = await postJson(`${baseUrl}/ajax/delete_livre.php`, formData);
             alert(data.message || 'Opération terminée.');
             if (data.ok) {
                 btn.closest('tr')?.remove();
@@ -204,7 +205,7 @@
             if (submitBtn) submitBtn.disabled = true;
 
             try {
-                const { data } = await postJson(${baseUrl}/ajax/contact_submit.php, new FormData(contactForm));
+                const { data } = await postJson(`${baseUrl}/ajax/contact_submit.php`, new FormData(contactForm));
                 setAlert(contactMsg, Boolean(data.ok), data.message || 'Envoi terminé.');
                 if (data.ok) contactForm.reset();
             } catch {
