@@ -28,25 +28,33 @@ try {
         FROM livres l
         LEFT JOIN categories c ON c.id = l.categorie_id
         ORDER BY l.date_ajout DESC, l.id DESC
-        LIMIT 4
+        LIMIT 6
     ');
     $featuredBooks = $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
 } catch (Throwable $e) {
-    $errorMessage = 'تعذر تحميل معاينة الكتب حالياً.';
+    $errorMessage = 'Impossible de charger l\'aperçu des livres pour le moment.';
 }
 
 require_once __DIR__ . '/includes/header.php';
 ?>
 
 <main class="container">
-    <section class="hero">
-        <h1>Bienvenue sur BiblioUniv</h1>
-        <p>
-            منصة المكتبة الجامعية لتصفح الكتب، البحث السريع، ومتابعة توفر النسخ بسهولة.
-        </p>
-        <div class="hero-actions">
-            <a class="btn" href="/BiblioUniv/catalogue.php">Voir tout le catalogue</a>
+    <section class="hero" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px;">
+        <div style="flex: 1 1 380px;">
+            <h1>Bienvenue sur BiblioUniv</h1>
+            <p>
+              Consultez, réservez et suivez vos livres universitaires en ligne, sans déplacement
+            </p>
+            <div class="hero-actions">
+                <a class="btn" href="/BiblioUniv/catalogue.php">Voir tout le catalogue</a>
+            </div>
         </div>
+
+        <aside class="hero-horaires" style="flex: 0 1 280px; padding: 14px 18px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc;">
+            <h2 style="margin: 0 0 8px; font-size: 1rem;">Horaires d'ouverture</h2>
+            <p style="margin: 0 0 4px;"><strong>Dim – Jeu :</strong> 08h00 – 16h30</p>
+            <p style="margin: 0;"><strong>Ven – Sam :</strong> Fermé</p>
+        </aside>
     </section>
 
     <section class="featured-section">
@@ -55,7 +63,7 @@ require_once __DIR__ . '/includes/header.php';
             <a href="/BiblioUniv/catalogue.php">Catalogue complet →</a>
         </div>
 
-                <?php if ($errorMessage !== ''): ?>
+        <?php if ($errorMessage !== ''): ?>
             <p class="error"><?= htmlspecialchars($errorMessage, ENT_QUOTES, 'UTF-8') ?></p>
         <?php elseif (empty($featuredBooks)): ?>
             <p>Aucun livre disponible pour le moment.</p>

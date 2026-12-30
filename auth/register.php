@@ -103,83 +103,101 @@ require_once __DIR__ . '/../includes/header.php';
 ?>
 
 <main class="container">
-    <h1>Inscription</h1>
+    <div class="auth-box">
+        <h1>Inscription</h1>
 
-    <?php if ($successMessage !== ''): ?>
-        <p class="success"><?= htmlspecialchars($successMessage, ENT_QUOTES, 'UTF-8') ?></p>
-        <p><a href="login.php">Aller à la page de connexion</a></p>
-    <?php endif; ?>
+        <?php if ($successMessage !== ''): ?>
+            <p class="success alert alert-success"><?= htmlspecialchars($successMessage, ENT_QUOTES, 'UTF-8') ?></p>
+            <p><a href="login.php">Aller à la page de connexion</a></p>
+        <?php endif; ?>
 
-    <?php if (!empty($errors)): ?>
-        <ul class="errors">
-            <?php foreach ($errors as $error): ?>
-                <li><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></li>
-            <?php endforeach; ?>
-        </ul>
-    <?php endif; ?>
+        <?php if (!empty($errors)): ?>
+            <ul class="errors alert alert-error">
+                <?php foreach ($errors as $error): ?>
+                    <li><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
 
-    <form method="POST" action="register.php" class="auth-form">
-        <label for="nom">Nom</label>
-        <input
-            type="text"
-            id="nom"
-            name="nom"
-            value="<?= htmlspecialchars($nom, ENT_QUOTES, 'UTF-8') ?>"
-            required
-        ><label for="prenom">Prénom</label>
-        <input
-            type="text"
-            id="prenom"
-            name="prenom"
-            value="<?= htmlspecialchars($prenom, ENT_QUOTES, 'UTF-8') ?>"
-            required
-        >
+        <form method="POST" action="register.php" class="auth-form">
+            <div class="form-group">
+                <label for="nom">Nom</label>
+                <input
+                    type="text"
+                    id="nom"
+                    name="nom"
+                    value="<?= htmlspecialchars($nom, ENT_QUOTES, 'UTF-8') ?>"
+                    required
+                >
+            </div>
 
-        <label for="matricule">Matricule</label>
-        <input
-            type="text"
-            id="matricule"
-            name="matricule"
-            value="<?= htmlspecialchars($matricule, ENT_QUOTES, 'UTF-8') ?>"
-            required
-        >
+            <div class="form-group">
+                <label for="prenom">Prénom</label>
+                <input
+                    type="text"
+                    id="prenom"
+                    name="prenom"
+                    value="<?= htmlspecialchars($prenom, ENT_QUOTES, 'UTF-8') ?>"
+                    required
+                >
+            </div>
 
-        <label for="groupe">Groupe</label>
-        <input
-            type="text"
-            id="groupe"
-            name="groupe"
-            value="<?= htmlspecialchars($groupe, ENT_QUOTES, 'UTF-8') ?>"
-            required
-        >
+            <div class="form-group">
+                <label for="matricule">Matricule</label>
+                <input
+                    type="text"
+                    id="matricule"
+                    name="matricule"
+                    value="<?= htmlspecialchars($matricule, ENT_QUOTES, 'UTF-8') ?>"
+                    required
+                >
+            </div>
 
-        <label for="email">Adresse e-mail</label>
-        <input
-            type="email"
-            id="email"
-            name="email"
-            value="<?= htmlspecialchars($email, ENT_QUOTES, 'UTF-8') ?>"
-            required
-        >
+            <div class="form-group">
+                <label for="groupe">Groupe</label>
+                <input
+                    type="text"
+                    id="groupe"
+                    name="groupe"
+                    value="<?= htmlspecialchars($groupe, ENT_QUOTES, 'UTF-8') ?>"
+                    required
+                >
+            </div>
 
-        <label for="password">Mot de passe</label>
-        <input
-            type="password"
-            id="password"
-            name="password"
-            required
-        >
+            <div class="form-group">
+                <label for="email">Adresse e-mail</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="<?= htmlspecialchars($email, ENT_QUOTES, 'UTF-8') ?>"
+                    required
+                >
+            </div>
 
-        <label for="password_confirm">Confirmer le mot de passe</label>
-        <input
-            type="password"
-            id="password_confirm"
-            name="password_confirm"
-            required
-        >
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    required
+                >
+            </div>
 
-        <button type="submit">S'inscrire</button>
-    </form>
+            <div class="form-group">
+                <label for="password_confirm">Confirmer le mot de passe</label>
+                <input
+                    type="password"
+                    id="password_confirm"
+                    name="password_confirm"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn btn-primary">S'inscrire</button>
+        </form>
+    </div>
 </main>
 
-<?php require_once __DIR__ . '/../includes/footer.php'; ?>
+<?php require_once __DIR__ . '/../includes/Footer.php'; ?>

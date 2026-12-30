@@ -9,9 +9,11 @@
     --success-bg: #ecfdf5;
     --success-text: #065f46;
     --success-border: #a7f3d0;
+    --success-accent: #16a34a;
     --danger-bg: #fef2f2;
     --danger-text: #991b1b;
     --danger-border: #fca5a5;
+    --danger-accent: #dc2626;
 }
 
 * {
@@ -97,11 +99,13 @@ main {
 
 .form-group {
     margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
 
 .form-group label {
     display: block;
-    margin-bottom: 6px;
     font-weight: 600;
     font-size: 0.95rem;
 }
@@ -112,9 +116,10 @@ main {
     width: 100%;
     padding: 10px 12px;
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 8px;
     font-size: 1rem;
     font-family: inherit;
+    background-color: var(--surface);
 }
 
 .form-group input:focus,
@@ -122,6 +127,39 @@ main {
 .form-group textarea:focus {
     outline: none;
     border-color: var(--primary);
+}
+
+/* Field-level validation (AJAX / Server) */
+.input-error,
+.form-group input.is-invalid,
+.form-group select.is-invalid {
+    border-color: var(--danger-accent) !important;
+    background-color: var(--danger-bg);
+}
+
+.input-success,
+.form-group input.is-valid,
+.form-group select.is-valid {
+    border-color: var(--success-accent) !important;
+    background-color: var(--success-bg);
+}
+
+.error,
+.field-error,
+.validation-error {
+    color: var(--danger-text);
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-top: 4px;
+}
+
+.success,
+.field-success,
+.validation-success {
+    color: var(--success-text);
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-top: 4px;
 }
 
 /* Buttons & Alerts */
@@ -148,29 +186,34 @@ main {
 
 .alert {
     padding: 12px 14px;
-    border-radius: 6px;
+    border-radius: 8px;
     margin-bottom: 16px;
     font-size: 0.95rem;
+    font-weight: 500;
 }
 
-.alert-success {
+.alert-success,
+p.success {
     background-color: var(--success-bg);
     color: var(--success-text);
     border: 1px solid var(--success-border);
+    border-left: 4px solid var(--success-accent);
 }
 
-.alert-error {
+.alert-error,
+p.error {
     background-color: var(--danger-bg);
     color: var(--danger-text);
     border: 1px solid var(--danger-border);
+    border-left: 4px solid var(--danger-accent);
 }
 
 /* Catalogue & Book Cards */
 .catalogue-grid,
 .books-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
     margin-top: 20px;
 }
 
@@ -179,8 +222,11 @@ main {
 article {
     background-color: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 16px;
+    border-radius: 8px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
     text-align: center;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
@@ -189,11 +235,11 @@ article {
 .catalogue-card img,
 article img {
     width: 100%;
-    max-width: 160px;
-    height: 200px;
-    object-fit: contain;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 6px;
     display: block;
-    margin: 0 auto 12px;
+    margin: 0 auto 8px;
 }
 
 /* Tables (Admin & Étudiant) */
@@ -237,6 +283,7 @@ td {
         grid-template-columns: 1fr;
     }
 }
+
 /* Fix navbar layout to match includes/header.php */
 .site-header .navbar {
     width: 100%;
@@ -272,31 +319,6 @@ td {
     color: var(--text);
 }
 
-/* Fix catalogue / featured books grid on index.php & catalogue.php */
-.catalogue-grid,
-.books-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 20px;
-    margin-top: 20px;
-}
-
-.book-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.book-card img {
-    width: 100%;
-    height: 220px;
-    object-fit: cover;
-    border-radius: 6px;
-}
 .book-details {
     max-width: 920px;
     margin: 0 auto;
@@ -366,6 +388,7 @@ td {
         max-width: 280px;
     }
 }
+
 .dashboard-header {
     display: flex;
     flex-wrap: wrap;
@@ -399,8 +422,8 @@ td {
 }
 
 .stat-card.stat-danger {
-    border-color: #dc2626;
-    background: #fef2f2;
+    border-color: var(--danger-accent);
+    background: var(--danger-bg);
 }
 
 .stat-label {
@@ -426,8 +449,8 @@ td {
 }
 
 .row-late td {
-    color: #b91c1c;
-    background: #fef2f2;
+    color: var(--danger-text);
+    background: var(--danger-bg);
     font-weight: 600;
 }
 
@@ -436,6 +459,7 @@ td {
     padding: 3px 9px;
     border-radius: 999px;
     font-size: 0.82rem;
+    font-weight: 600;
     background: #e5e7eb;
     color: #111827;
 }
@@ -443,19 +467,23 @@ td {
 .status-en_attente {
     background: #fef3c7;
     color: #92400e;
+    border: 1px solid #fcd34d;
 }
 
 .status-validee,
 .status-rendu {
-    background: #dcfce7;
-    color: #166534;
+    background: var(--success-bg);
+    color: var(--success-text);
+    border: 1px solid var(--success-border);
 }
 
 .status-en_retard,
 .status-refusee {
-    background: #fee2e2;
-    color: #991b1b;
+    background: var(--danger-bg);
+    color: var(--danger-text);
+    border: 1px solid var(--danger-border);
 }
+
 .profile-form {
     max-width: 520px;
     background: var(--surface, #fff);
@@ -467,18 +495,13 @@ td {
     gap: 14px;
 }
 
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.form-group input {
+.profile-form input {
     padding: 10px 12px;
     border: 1px solid var(--border, #ccc);
     border-radius: 8px;
     font: inherit;
 }
+
 .dashboard-section h2 {
     margin-bottom: 12px;
     font-size: 1.25rem;
@@ -503,4 +526,21 @@ td {
 .table-responsive thead th {
     background: #f8fafc;
     font-weight: 600;
+}
+ul.errors,
+.error-list {
+    list-style: none;
+    margin: 0 0 16px;
+    padding: 12px 14px 12px 18px;
+    border-radius: 8px;
+    background-color: var(--danger-bg);
+    color: var(--danger-text);
+    border: 1px solid var(--danger-border);
+    border-left: 4px solid var(--danger-accent);
+    font-weight: 600;
+}
+
+ul.errors li + li,
+.error-list li + li {
+    margin-top: 4px;
 }
