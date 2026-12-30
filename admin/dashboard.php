@@ -23,11 +23,14 @@ $stats = [
     'livres' => 0,
     'etudiants' => 0,
     'emprunts_actifs' => 0,
+    'retards' => 0,
     'en_attente' => 0,
     'reservations_attente' => 0,
 ];
 $derniersEmprunts = [];
 $dernieresReservations = [];
+$chartLabels = [];
+$chartValues = [];
 $errorMessage = '';
 
 try {
@@ -35,6 +38,7 @@ try {
     $stats['livres'] = (int) $pdo->query('SELECT COUNT(*) FROM livres')->fetchColumn();
     $stats['etudiants'] = (int) $pdo->query("SELECT COUNT(*) FROM utilisateurs WHERE role = 'etudiant'")->fetchColumn();
     $stats['emprunts_actifs'] = (int) $pdo->query("SELECT COUNT(*) FROM emprunts WHERE statut IN ('en_cours', 'en_retard')")->fetchColumn();
+    $stats['retards'] = (int) $pdo->query("SELECT COUNT(*) FROM emprunts WHERE statut = 'en_retard'")->fetchColumn();
     $stats['reservations_attente'] = (int) $pdo->query("SELECT COUNT(*) FROM reservations WHERE statut = 'en_attente'")->fetchColumn();
     $stats['en_attente'] = $stats['reservations_attente'];
 
@@ -61,6 +65,19 @@ try {
         LIMIT 5
     ");
     $dernieresReservations = $stmtRes->fetchAll(PDO::FETCH_ASSOC);
+
+    $stmtChart = $pdo->query("
+        SELECT c.nom AS categorie, COUNT(e.id) AS total
+        FROM categories c
+        LEFT JOIN livres l ON l.categorie_id = c.id
+        LEFT JOIN emprunts e ON e.livre_id = l.id
+        GROUP BY c.id, c.nom
+        ORDER BY total DESC, c.nom ASC
+    ");
+    foreach ($stmtChart->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        $chartLabels[] = (string) $row['categorie'];
+        $chartValues[] = (int) $row['total'];
+    }
 } catch (Throwable $e) {
     $errorMessage = 'Impossible de charger les statistiques.';
 }
@@ -88,7 +105,7 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
     <?php endif; ?>
 
-    <section style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:14px; margin-bottom:24px;">
+    <section style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:14px; margin-bottom:24px;">
         <div style="border:1px solid #e5e7eb; border-radius:12px; background:#fff; padding:16px;">
             <div style="opacity:.75; font-size:.9rem;">Total des livres</div>
             <div style="font-size:1.8rem; font-weight:700; margin-top:6px;"><?= $stats['livres'] ?></div>
@@ -101,11 +118,37 @@ require_once __DIR__ . '/../includes/header.php';
             <div style="opacity:.75; font-size:.9rem;">Emprunts actifs</div>
             <div style="font-size:1.8rem; font-weight:700; margin-top:6px;"><?= $stats['emprunts_actifs'] ?></div>
         </div>
+        <div style="border:1px solid <?= $stats['retards'] > 0 ? '#fca5a5' : '#e5e7eb' ?>; border-radius:12px; background:<?= $stats['retards'] > 0 ? '#fef2f2' : '#fff' ?>; padding:16px;">
+            <div style="opacity:.75; font-size:.9rem;">Retards</div>
+            <div style="font-size:1.8rem; font-weight:700; margin-top:6px; color:<?= $stats['retards'] > 0 ? '#b91c1c' : 'inherit' ?>;"><?= $stats['retards'] ?></div>
+        </div>
         <div style="border:1px solid <?= $stats['en_attente'] > 0 ? '#fca5a5' : '#e5e7eb' ?>; border-radius:12px; background:<?= $stats['en_attente'] > 0 ? '#fef2f2' : '#fff' ?>; padding:16px;">
             <div style="opacity:.75; font-size:.9rem;">En attente</div>
             <div style="font-size:1.8rem; font-weight:700; margin-top:6px; color:<?= $stats['en_attente'] > 0 ? '#b91c1c' : 'inherit' ?>;"><?= $stats['en_attente'] ?></div>
         </div>
     </section>
+
+    <section style="border:1px solid #e5e7eb; border-radius:12px; background:#fff; padding:18px; margin-bottom:24px;">
+    <h2 style="margin:0 0 12px; font-size:1.15rem;">Emprunts par catégorie</h2>
+    <?php if (empty($chartLabels)): ?>
+        <p style="margin:0; opacity:.75;">Aucune donnée disponible pour le graphique.</p>
+    <?php else: ?>
+        <?php $maxVal = max(1, max($chartValues)); ?>
+        <div style="display:flex; align-items:flex-end; gap:14px; height:220px; padding:12px 8px; border-bottom:1px solid #cbd5e1; overflow-x:auto;">
+            <?php foreach ($chartLabels as $i => $label): ?>
+                <?php
+                $val = (int) ($chartValues[$i] ?? 0);
+                $pct = (int) round(($val / $maxVal) * 100);
+                ?>
+                <div style="flex:1; min-width:70px; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end;">
+                    <span style="font-size:.85rem; font-weight:700; margin-bottom:6px;"><?= $val ?></span>
+                    <div style="width:100%; max-width:56px; height:<?= max(6, $pct) ?>%; background:#2563eb; border-radius:6px 6px 0 0;"></div>
+                    <span style="font-size:.8rem; margin-top:8px; text-align:center;"><?= htmlspecialchars((string) $label, ENT_QUOTES, 'UTF-8') ?></span>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+</section>
 
     <section style="border:1px solid #e5e7eb; border-radius:12px; background:#fff; padding:18px; margin-bottom:24px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -193,5 +236,38 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
     </section>
 </main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+(() => {
+    const canvas = document.getElementById('empruntsChart');
+    if (!canvas || typeof Chart === 'undefined') return;
+
+    const labels = <?= json_encode($chartLabels, JSON_UNESCAPED_UNICODE) ?>;
+    const values = <?= json_encode($chartValues, JSON_UNESCAPED_NUMERIC) ?>;
+
+    new Chart(canvas, {
+        type: 'bar',
+        data: {
+            labels,
+            datasets: [{
+                label: "Nombre d'emprunts",
+                data: values,
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 }
+                }
+            }
+        }
+    });
+})();
+</script>
 
 <?php require_once __DIR__ . '/../includes/Footer.php'; ?>
